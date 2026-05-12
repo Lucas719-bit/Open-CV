@@ -1,0 +1,58 @@
+import cv2
+from ultralytics import YOLO
+
+model = YOLO('yolo11n.pt')
+
+# ---- Change this to your image path ----
+IMAGE_PATH = 'Street.webp'
+# ----------------------------------------
+
+frame = cv2.imread(IMAGE_PATH)
+
+if frame is None:
+    print(f"Could not load image at: {IMAGE_PATH}")
+    exit()
+
+results = model(frame, verbose=False)
+
+for result in results:
+    for box in result.boxes:
+        confidence = float(box.conf[0])
+
+        if confidence < 0.35:
+            continue
+
+        x1, y1, x2, y2 = map(int, box.xyxy[0])
+        class_id = int(box.cls[0])
+        name = model.names[class_id]
+
+        # Draw bounding box
+        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+
+        # Label with name and confidence
+        label = f"{name} {confidence:.0%}"
+        label_size, _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.7, 2)
+
+        # Label background
+        cv2.rectangle(frame,
+                      (x1, y1 - label_size[1] - 10),
+                      (x1 + label_size[0] + 10, y1),
+                      (0, 255, 0), -1)
+
+        # Label text
+        cv2.putText(frame, label, (x1 + 5, y1 - 5),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 2)
+
+        print(f"Detected: {name} ({confidence:.0%})")
+
+# Show the result
+cv2.imshow('Detections', frame)
+print("Press any key to save and close.")
+cv2.waitKey(0)
+
+# Save the output image
+output_path = 'output_' + IMAGE_PATH.split('\\')[-1]
+cv2.imwrite(output_path, frame)
+print(f"Saved to: {output_path}")
+
+cv2.destroyAllWindows()

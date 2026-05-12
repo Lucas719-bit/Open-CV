@@ -1,0 +1,34 @@
+import cv2
+from ultralytics import YOLO
+
+# 1. Load the model 
+# 'yolo11n-face.pt' is the 'Nano' version - extremely fast for webcams
+model = YOLO('yolo11n.pt')
+
+# 2. Connect to the Webcam (0 is usually the default built-in camera)
+cap = cv2.VideoCapture(0)
+
+print("Camera opening... Press 'q' to exit.")
+
+while cap.isOpened():
+    success, frame = cap.read()
+    if not success:
+        break
+
+    # 3. Run YOLO detection on the current frame
+    # conf=0.5 means only show faces it's at least 50% sure about
+    results = model(frame, conf=0.5, stream=True)
+
+    # 4. Draw the results on the frame
+    for r in results:
+        annotated_frame = r.plot() 
+
+    # 5. Display the live feed
+    cv2.imshow("YOLO Live Face Detection", annotated_frame)
+
+    # Break the loop if 'q' is pressed
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()

@@ -1,0 +1,37 @@
+import cv2
+import os
+
+# 1. Define the filenames (Make sure these match your folder exactly!)
+casc_path = "haarcascade_frontalface_default.xml"
+image_path = 'image.jpg'
+
+# 2. Load the cascade
+face_cascade = cv2.CascadeClassifier(casc_path)
+
+# Check if the cascade file actually loaded
+if face_cascade.empty():
+    print(f"Error: Could not load {casc_path}. Check the filename!")
+else:
+    # 3. Read the image
+    img = cv2.imread(image_path)
+
+    if img is None:
+        print(f"Error: Could not find {image_path}. Check the extension!")
+    else:
+        # 4. Convert to Grayscale
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+        # 5. Detect Faces
+        faces = face_cascade.detectMultiScale(gray, 1.1, 4)
+
+        # 6. Draw the squares
+        for (x, y, w, h) in faces:
+            cv2.rectangle(img, (x, y), (x+w, y+h), (255, 0, 0), 2)
+
+        # 7. Show the final result
+        cv2.imshow('Face Detection Result', img)
+        print(f"Success! Found {len(faces)} face(s).")
+        
+        # Keep window open until you press a key
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
